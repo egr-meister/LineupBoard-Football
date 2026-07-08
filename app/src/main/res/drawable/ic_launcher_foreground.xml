@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive icon foreground: a graphite top-view pitch / formation board with
+     player markers. Drawn inside the 108dp safe area. No logos, no photos. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Pitch outline -->
+    <path
+        android:strokeColor="#2F3A42"
+        android:strokeWidth="2.4"
+        android:fillColor="#00000000"
+        android:pathData="M34,28 L74,28 L74,80 L34,80 Z" />
+    <!-- Halfway line -->
+    <path
+        android:strokeColor="#2F3A42"
+        android:strokeWidth="2.0"
+        android:fillColor="#00000000"
+        android:pathData="M34,54 L74,54" />
+    <!-- Center circle -->
+    <path
+        android:strokeColor="#2F3A42"
+        android:strokeWidth="2.0"
+        android:fillColor="#00000000"
+        android:pathData="M54,54 m-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0" />
+
+    <!-- Formation player markers (2 forwards, 3 mids, 1 keeper suggestion) -->
+    <path android:fillColor="#2F3A42" android:pathData="M45,37 m-3.2,0 a3.2,3.2 0 1,0 6.4,0 a3.2,3.2 0 1,0 -6.4,0" />
+    <path android:fillColor="#2F3A42" android:pathData="M63,37 m-3.2,0 a3.2,3.2 0 1,0 6.4,0 a3.2,3.2 0 1,0 -6.4,0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#2F3A42"
+        android:strokeWidth="1.4"
+        android:pathData="M54,66 m-3.6,0 a3.6,3.6 0 1,0 7.2,0 a3.6,3.6 0 1,0 -7.2,0" />
+</vector>

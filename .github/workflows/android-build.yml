@@ -1,0 +1,103 @@
+name: Android Build
+
+# Fast, stable APK/AAB build + signing verification.
+# No emulator smoke tests (kept light for free runners).
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    # Secrets are surfaced as env so steps can safely test whether they exist
+    # (GitHub does not allow secrets directly inside `if:` conditions).
+    env:
+      KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      FOOTBALL_DATA_API_TOKEN: ${{ secrets.FOOTBALL_DATA_API_TOKEN }}
+      BUILD_TOOLS_VERSION: "35.0.0"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK platform & build-tools
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;${BUILD_TOOLS_VERSION}"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Generate Gradle wrapper
+        run: gradle wrapper --gradle-version 8.9 --no-daemon
+
+      - name: Create local.properties
+        run: |
+          {
+            echo "sdk.dir=${ANDROID_SDK_ROOT}"
+            echo "FOOTBALL_API_BASE_URL=https://api.football-data.org/v4"
+            if [ -n "${FOOTBALL_DATA_API_TOKEN}" ]; then
+              echo "FOOTBALL_DATA_API_TOKEN=${FOOTBALL_DATA_API_TOKEN}"
+            else
+              echo "FOOTBALL_DATA_API_TOKEN=your_api_token_here"
+            fi
+          } > local.properties
+          echo "local.properties created (token value is not printed)."
+
+      - name: Decode release keystore
+        if: ${{ env.KEYSTORE_B64 != '' }}
+        run: |
+          echo "${KEYSTORE_B64}" | base64 --decode > "${RUNNER_TEMP}/release.p12"
+          echo "ANDROID_KEYSTORE_PATH=${RUNNER_TEMP}/release.p12" >> "${GITHUB_ENV}"
+          echo "Keystore decoded."
+
+      - name: Build signed release APK and AAB
+        run: |
+          ./gradlew clean assembleRelease bundleRelease --no-daemon --stacktrace
+
+      - name: Verify release APK signature
+        run: |
+          APKSIGNER="${ANDROID_SDK_ROOT}/build-tools/${BUILD_TOOLS_VERSION}/apksigner"
+          APK="app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "$APK" ]; then
+            echo "Release APK not found at $APK"
+            exit 1
+          fi
+          echo "Verifying $APK"
+          CERTS="$("$APKSIGNER" verify --print-certs "$APK")"
+          echo "$CERTS"
+          if echo "$CERTS" | grep -q "CN=Android Debug"; then
+            echo "ERROR: Release artifact is signed with a DEBUG certificate."
+            echo "Configure ANDROID_KEYSTORE_* GitHub Secrets to sign with a real keystore."
+            exit 1
+          fi
+          echo "Signature check passed (no debug certificate)."
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-apk
+          path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+
+      - name: Upload AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-aab
+          path: app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error

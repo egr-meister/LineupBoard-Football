@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Base app theme; Compose drives the real UI colors. -->
+    <style name="Theme.LineupBoard" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@color/lime_bright</item>
+        <item name="android:windowBackground">@color/app_background</item>
+    </style>
+
+    <!-- Custom splash screen (SplashScreen compat API): lime background with the
+         graphite lineup-board icon centered. No default Android splash. -->
+    <style name="Theme.LineupBoard.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_lime</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_art</item>
+        <item name="postSplashScreenTheme">@style/Theme.LineupBoard</item>
+    </style>
+</resources>

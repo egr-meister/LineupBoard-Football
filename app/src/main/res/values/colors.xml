@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="lime_bright">#6BD000</color>
+    <color name="splash_lime">#9CD901</color>
+    <color name="lime_field">#78E000</color>
+    <color name="graphite_dark">#2F3A42</color>
+    <color name="graphite_deep">#25313A</color>
+    <color name="white">#FFFFFF</color>
+    <color name="app_background">#F4F7F2</color>
+</resources>
