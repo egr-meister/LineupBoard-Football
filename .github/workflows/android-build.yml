@@ -33,9 +33,14 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # Skip default package install (which pulls the emulator and can fail
+          # to unzip on runners). We install exactly what we need below.
+          packages: ''
 
       - name: Install SDK platform & build-tools
         run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
           sdkmanager "platforms;android-35" "build-tools;${BUILD_TOOLS_VERSION}"
 
       - name: Set up Gradle
